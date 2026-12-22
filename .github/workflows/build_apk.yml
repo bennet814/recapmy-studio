@@ -14,7 +14,9 @@ jobs:
 
       - name: Unzip project files
         run: |
-          if [ -f recapmy_android_flutter_v3.zip ]; then
+          if [ -f recapmy_android_flutter_v4.zip ]; then
+            unzip -o recapmy_android_flutter_v4.zip
+          elif [ -f recapmy_android_flutter_v3.zip ]; then
             unzip -o recapmy_android_flutter_v3.zip
           fi
 
@@ -38,7 +40,7 @@ jobs:
             cat << 'EOF' >> android/build.gradle.kts
 
           subprojects {
-              val updateSdk = {
+              val updateSdk = fun() {
                   extensions.findByName("android")?.let { ext ->
                       try {
                           val m = ext.javaClass.getMethod("setCompileSdkVersion", Int::class.javaPrimitiveType)
@@ -56,13 +58,16 @@ jobs:
           elif [ -f android/build.gradle ]; then
             cat << 'EOF' >> android/build.gradle
 
-          subprojects {
-              afterEvaluate { project ->
-                  if (project.hasProperty('android')) {
-                      project.android {
-                          compileSdkVersion 36
-                      }
+          subprojects { proj ->
+              def updateSdk = {
+                  if (proj.hasProperty("android")) {
+                      proj.android.compileSdkVersion 36
                   }
+              }
+              if (proj.state.executed) {
+                  updateSdk()
+              } else {
+                  proj.afterEvaluate { updateSdk() }
               }
           }
           EOF
