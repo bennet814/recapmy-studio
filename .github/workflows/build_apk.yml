@@ -31,7 +31,7 @@ jobs:
           channel: 'stable'
 
       - name: Generate Android Gradle files
-        run: flutter create . --platforms=android --org com.recapmy
+        run: flutter create . --platforms=android --org com.recapmy --project-name recapmy_studio
 
       - name: Install dependencies
         run: flutter pub get
