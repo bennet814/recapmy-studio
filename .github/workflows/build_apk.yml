@@ -14,57 +14,22 @@ jobs:
 
       - name: Unzip project files
         run: |
-          if [ -f recapmy_android_flutter.zip ]; then
-            unzip -o recapmy_android_flutter.zip
+          if [ -f recapmy_android_flutter_v3.zip ]; then
+            unzip -o recapmy_android_flutter_v3.zip
           fi
 
-      - name: Fix Burmese normalizer quote syntax
-        run: |
-          cat << 'EOF' > lib/services/burmese_normalizer.dart
-          class BurmeseNormalizer {
-            static const Map<String, String> _digits = {
-              '၀': 'သုည', '0': 'သုည',
-              '၁': 'တစ်', '1': 'တစ်',
-              '၂': 'နှစ်', '2': 'နှစ်',
-              '၃': 'သုံး', '3': 'သုံး',
-              '၄': 'လေး', '4': 'လေး',
-              '၅': 'ငါး', '5': 'ငါး',
-              '၆': 'ခြောက်', '6': 'ခြောက်',
-              '၇': 'ခုနစ်', '7': 'ခုနစ်',
-              '၈': 'ရှစ်', '8': 'ရှစ်',
-              '၉': 'ကိုး', '9': 'ကိုး',
-            };
-
-            static const Map<String, String> _unsupported = {
-              'ဃ': 'ဂ',
-              'ဎ': 'ဒ',
-              'ဠ': 'လ',
-            };
-
-            static String cleanForMmsTts(String text) {
-              var out = text;
-              _unsupported.forEach((k, v) => out = out.replaceAll(k, v));
-              out = out.replaceAll(RegExp(r"""[။၊,.!?;:"'“”‘’()\[\]{}\-—–_/\\]"""), ' ');
-              out = out.replaceAllMapped(RegExp(r'[0-9၀-၉]'), (m) => ' ${_digits[m.group(0)] ?? ''} ');
-              out = out.replaceAll(RegExp(r'[A-Za-z]+'), ' ');
-              return out.replaceAll(RegExp(r'\s+'), ' ').trim();
-            }
-          }
-          EOF
-
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Flutter
+      - name: Setup Flutter (latest stable)
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.5'
           channel: 'stable'
 
-      - name: Generate clean Android v2 project files
+      - name: Generate Android project (v2 embedding)
         run: |
           rm -rf android
           flutter create . --platforms=android --org com.recapmy --project-name recapmy_studio
