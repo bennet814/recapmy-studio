@@ -38,13 +38,18 @@ jobs:
             cat << 'EOF' >> android/build.gradle.kts
 
           subprojects {
-              afterEvaluate {
+              val updateSdk = {
                   extensions.findByName("android")?.let { ext ->
                       try {
                           val m = ext.javaClass.getMethod("setCompileSdkVersion", Int::class.javaPrimitiveType)
                           m.invoke(ext, 36)
                       } catch (_: Exception) {}
                   }
+              }
+              if (state.executed) {
+                  updateSdk()
+              } else {
+                  afterEvaluate { updateSdk() }
               }
           }
           EOF
